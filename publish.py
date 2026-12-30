@@ -347,7 +347,9 @@ def main() -> None:
     state_assets = state.get("assets", {})
     old_manifest = load_json(LAST_MANIFEST_PATH)
 
-    tag = args.tag or ("pack-" + datetime.now().strftime("%Y%m%d-%H%M%S"))
+    now = datetime.now()
+    tag = args.tag or now.strftime("%d.%m.%Y_%H-%M")
+    release_title = args.tag.replace("_", " ") if args.tag else now.strftime("%d.%m.%Y %H:%M")
     new_manifest = build_manifest(entries, state_assets, tag, repo, cfg, side="client")
     server_manifest = build_manifest(entries, state_assets, tag, repo, cfg, side="server")
 
@@ -399,7 +401,7 @@ def main() -> None:
     create_cmd = [
         "release", "create", tag,
         "--repo", repo,
-        "--title", f"Сборка {tag}",
+        "--title", release_title,
         "--notes", notes or "Обновление сборки",
     ]
     if args.beta:
