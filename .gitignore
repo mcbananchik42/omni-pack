@@ -1,0 +1,12 @@
+# локальное состояние публикатора
+.publish-state.json
+.last-manifest.json
+.publish-staging/
+manifest.preview.json
+
+# сами моды хранятся локально и раздаются через Releases, в git их не кладём
+mods/*.jar
+server/*.jar
+resourcepacks/*
+shaderpacks/*
+*.part

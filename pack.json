@@ -1,0 +1,11 @@
+{
+  "pack": "omni",
+  "title": "Omni Server Pack",
+  "minecraft": "1.21.1",
+  "neoForge": "21.1.268",
+  "java": 21,
+  "repo": "mcbananchik42/omni-pack",
+  "channels": {
+    "stable": "latest"
+  }
+}
