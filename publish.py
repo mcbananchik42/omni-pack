@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -164,16 +165,47 @@ def collect_entries() -> list[dict]:
     return entries
 
 
+def _find_mod_toml(z: zipfile.ZipFile, depth: int = 0) -> str | None:
+    """Ищет содержимое mods.toml в jar, в т.ч. во вложенных jarjar-библиотеках.
+
+    Библиотеки вроде kotlinforforge/mezz_config — это «обёртки»: своего mods.toml
+    в корне нет, он лежит во вложенном jar внутри META-INF/jarjar/.
+    """
+    names = z.namelist()
+    toml_name = next((n for n in names if n.endswith("META-INF/neoforge.mods.toml")), None)
+    if not toml_name:
+        toml_name = next((n for n in names if n.endswith("META-INF/mods.toml")), None)
+    if toml_name:
+        return z.read(toml_name).decode("utf-8", errors="replace")
+    if depth < 3:
+        for n in names:
+            if n.startswith("META-INF/jarjar/") and n.lower().endswith(".jar"):
+                try:
+                    inner = zipfile.ZipFile(io.BytesIO(z.read(n)))
+                except Exception:
+                    continue
+                text = _find_mod_toml(inner, depth + 1)
+                if text:
+                    return text
+    return None
+
+
+def is_library_jar(jar: Path) -> bool:
+    """Библиотеки NeoForge помечают себя в MANIFEST: FMLModType: LIBRARY/GAMELIBRARY."""
+    try:
+        with zipfile.ZipFile(jar) as z:
+            manifest = z.read("META-INF/MANIFEST.MF").decode("utf-8", errors="replace")
+        return "FMLModType" in manifest
+    except Exception:
+        return False
+
+
 def read_mod_id(jar: Path) -> tuple[str | None, str | None]:
-    """Возвращает (modId, версия) из META-INF/*mods.toml внутри jar."""
+    """Возвращает (modId, версия) из mods.toml (в т.ч. во вложенных jarjar)."""
     with zipfile.ZipFile(jar) as z:
-        names = z.namelist()
-        toml_name = next((n for n in names if n.endswith("META-INF/neoforge.mods.toml")), None)
-        if not toml_name:
-            toml_name = next((n for n in names if n.endswith("META-INF/mods.toml")), None)
-        if not toml_name:
+        text = _find_mod_toml(z)
+        if not text:
             return None, None
-        text = z.read(toml_name).decode("utf-8", errors="replace")
         mod_id = re.search(r'^\s*modId\s*=\s*["\']?([A-Za-z0-9_.\-]+)', text, re.MULTILINE)
         version = re.search(r'^\s*version\s*=\s*["\']?([^"\'#\s]+)', text, re.MULTILINE)
         return (mod_id.group(1) if mod_id else None, version.group(1) if version else None)
@@ -199,6 +231,9 @@ def validate_entries(entries: list[dict]) -> None:
 
                 mod_id, version = read_mod_id(e["local"])
                 if not mod_id:
+                    if is_library_jar(e["local"]):
+                        log(f"  {e['path']}  ->  [библиотека]")
+                        continue
                     problems.append(f"в {e['path']} нет mods.toml — это не мод?")
                 elif mod_id in mod_ids:
                     problems.append(
