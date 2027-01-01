@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
-const srcName = process.argv[2] || 'manifest.preview.json';
+const srcName = process.argv[2] || '.publish-staging/manifest.json';
 const outName = process.argv[3] || 'manifest.rust.json';
 
 const src = JSON.parse(readFileSync(join(ROOT, srcName), 'utf8'));
@@ -41,18 +41,23 @@ for (const f of src.files) {
   files.push({ p, s: st.size, h, u: f.url, n: '', id: '', ver: '' });
 }
 
+let prev = {};
+try { prev = JSON.parse(readFileSync(join(ROOT, outName), 'utf8')); } catch { prev = {}; }
+
 const out = {
   v: 1,
   name: 'FreakBanana',
   mc: String(src.minecraft || '1.21.1'),
   neo: String(src.neoForge || '21.1.268'),
-  server,
+  server: server || prev.server || '',
   map: '',
-  level: 1,
-  log: [],
+  level: Number(prev.level || 1),
+  log: prev.log || [],
   kents: [],
   files,
 };
+// не терять блок автообновления лаунчера при пересборке манифеста
+if (prev.launcher) out.launcher = prev.launcher;
 
 // Пишем только если все файлы реально нашлись (иначе — не подсовываем битый манифест).
 if (missing.length === 0 && sizeMismatch.length === 0) {
