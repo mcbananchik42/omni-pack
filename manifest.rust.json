@@ -91,15 +91,6 @@
       "ver": ""
     },
     {
-      "p": "mods/c2me-neoforge-mc1.21.1-0.4.0-alpha.0.124.jar",
-      "s": 3717706,
-      "h": "469497c209e77742a85020845a361851f14d99e2",
-      "u": "https://github.com/mcbananchik42/omni-pack/releases/download/pack-20261230-073713/a04533b015e8e4d4-c2me-neoforge-mc1.21.1-0.4.0-alpha.0.124.jar",
-      "n": "",
-      "id": "",
-      "ver": ""
-    },
-    {
       "p": "mods/chineseweapons-neoforge-1.21.1-1.2.1.6.jar",
       "s": 1986169,
       "h": "38c591cb47fce5129c3ee7a1c43d00490e6d388f",
@@ -158,6 +149,15 @@
       "s": 19123767,
       "h": "0e97e49837bed766e6f28a4c95b04885d6acc353",
       "u": "https://github.com/mcbananchik42/omni-pack/releases/download/pack-20261230-073713/ef87fe5709f1ba1f-create-1.21.1-6.0.10.jar",
+      "n": "",
+      "id": "",
+      "ver": ""
+    },
+    {
+      "p": "mods/create-aeronautics-bundled-1.21.1-1.3.3.jar",
+      "s": 33133981,
+      "h": "fc2757dad6ac888fc7624865d8ad2d2e02fad8f3",
+      "u": "https://github.com/mcbananchik42/omni-pack/releases/download/01.01.2027_01-02/f430c52eedc1a20f-create-aeronautics-bundled-1.21.1-1.3.3.jar",
       "n": "",
       "id": "",
       "ver": ""
@@ -923,6 +923,15 @@
       "s": 161817,
       "h": "8602b1e13a8dcd181194d1984a803bf66dbab3f0",
       "u": "https://github.com/mcbananchik42/omni-pack/releases/download/pack-20261230-073713/49dfca847ba28449-rpgmap-1.9.0.jar",
+      "n": "",
+      "id": "",
+      "ver": ""
+    },
+    {
+      "p": "mods/sable-neoforge-1.21.1-2.0.7 (1).jar",
+      "s": 13035732,
+      "h": "862dac46490b223a6fa1b3034a4689161a02a44c",
+      "u": "https://github.com/mcbananchik42/omni-pack/releases/download/01.01.2027_01-02/ab8727c58c190263-sable-neoforge-1.21.1-2.0.7__1_.jar",
       "n": "",
       "id": "",
       "ver": ""
